@@ -1,0 +1,12 @@
+# ArgoCD adopts the existing namespace to manage its labels from Git.
+# istio-injection=enabled: every new Pod here gets an Envoy sidecar.
+# Prune=false,Delete=false: ArgoCD never deletes this namespace
+# (deleting it would remove all Pods, PVCs and data of dev).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shopmesh-dev
+  labels:
+    istio-injection: enabled
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
