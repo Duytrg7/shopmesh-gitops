@@ -1,0 +1,11 @@
+# Namespace-wide mTLS policy for shopmesh-dev.
+# Name "default" + no selector = applies to every Pod in this namespace.
+# Receiving sidecars accept ONLY mutual TLS (callers without a sidecar are rejected).
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: shopmesh-dev
+spec:
+  mtls:
+    mode: STRICT
