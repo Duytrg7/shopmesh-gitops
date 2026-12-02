@@ -1,4 +1,7 @@
 # Defaults shared by every service. Each file in values/ overrides only what differs.
+appName: ""                     # empty = release name; canary v2 sets the v1 name (product)
+version: v1                     # Pod label used by Istio subsets
+
 replicaCount: 2                 # stateless → 2 Pods for no downtime during rolling updates
 
 image:
@@ -9,6 +12,7 @@ image:
 port: 8000                      # ① app listens: must equal --port in the Dockerfile CMD
 
 service:
+  enabled: true                 # false for a canary release (reuses the v1 Service)
   type: ClusterIP               # ② virtual IP, reachable only inside the cluster
   port: 8000                    # ② the door callers use: <release-name>:<service.port>
 
