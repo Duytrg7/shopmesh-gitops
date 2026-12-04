@@ -1,2 +1,5 @@
 # prod overrides for order (merged on top of values/order.yaml)
 replicaCount: 2
+
+image:
+  tag: "011a331"   # per-env tag: CI bumps dev automatically; staging/prod move by PR

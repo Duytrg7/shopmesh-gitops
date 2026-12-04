@@ -1,2 +1,5 @@
 # dev overrides for frontend (merged on top of values/frontend.yaml)
 replicaCount: 1
+
+image:
+  tag: "011a331"   # per-env tag: CI bumps dev automatically; staging/prod move by PR

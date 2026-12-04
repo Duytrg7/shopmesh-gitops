@@ -2,7 +2,6 @@
 # Shares the Postgres database with product (trade-off noted in the report).
 image:
   repository: ghcr.io/duytrg7/shopmesh-order
-  tag: "011a331"
 
 port: 8003                          # ① uvicorn --port 8003 (Dockerfile CMD)
 service:
