@@ -14,8 +14,8 @@ spec:
         - destination:
             host: product.shopmesh-dev.svc.cluster.local
             subset: v1                         # version=v1, original prices
-          weight: 50
+          weight: 100
         - destination:
             host: product.shopmesh-dev.svc.cluster.local
             subset: v2                         # version=v2, 10% discount (canary)
-          weight: 50
+          weight: 0
