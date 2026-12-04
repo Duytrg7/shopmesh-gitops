@@ -7,4 +7,4 @@ image:
   tag: "a6ae0da"          # new code: X-Product-Version header + configurable discount
 config:                   # MAP → deep-merged with DB_HOST/DB_PORT (a list like env: would replace them)
   APP_VERSION: v2
-  DISCOUNT_PERCENT: "100"
+  DISCOUNT_PERCENT: "10"
