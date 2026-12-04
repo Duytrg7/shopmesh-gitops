@@ -1,6 +1,6 @@
 # Canary routing for product inside the mesh (callers with a sidecar: frontend, cart, order).
 # Subsets v1/v2 are defined in product-destinationrule.yaml. Weights must add up to 100.
-# Change the weights here + git push = shift traffic, no Pod restart.
+# Rules are checked top to bottom; the FIRST match wins.
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -8,14 +8,26 @@ metadata:
   namespace: shopmesh-dev
 spec:
   hosts:
-    - product.shopmesh-dev.svc.cluster.local   # requests to the Service "product"
+    - product.shopmesh-dev.svc.cluster.local
   http:
-    - route:
+    # 1) Testers send "x-canary: true" → always v2 (dark launch: test v2 while customers stay on v1)
+    - name: canary-header
+      match:
+        - headers:
+            x-canary:
+              exact: "true"
+      route:
         - destination:
             host: product.shopmesh-dev.svc.cluster.local
-            subset: v1                         # version=v1, original prices
+            subset: v2
+    # 2) Everyone else: weighted split. Rolled back to 100/0 after the price-0 incident (Day 21).
+    - name: default
+      route:
+        - destination:
+            host: product.shopmesh-dev.svc.cluster.local
+            subset: v1
           weight: 100
         - destination:
             host: product.shopmesh-dev.svc.cluster.local
-            subset: v2                         # version=v2, 10% discount (canary)
+            subset: v2
           weight: 0
