@@ -1,0 +1,66 @@
+# Promote image tags between environments through a pull request (Day 23).
+# Build once, deploy many: images are NOT rebuilt; the exact tag that runs in the
+# source env is copied to the target env. A human reviews and merges the PR,
+# then ArgoCD deploys it. Allowed paths: dev → staging, staging → prod.
+name: promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "Source environment"
+        required: true
+        type: choice
+        options: [dev, staging]
+      to:
+        description: "Target environment"
+        required: true
+        type: choice
+        options: [staging, prod]
+
+permissions:
+  contents: write                # push the promote/* branch
+  pull-requests: write           # open the pull request
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout shopmesh-gitops
+        uses: actions/checkout@v6
+
+      - name: Copy image tags and open a pull request
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+          GH_TOKEN: ${{ github.token }}          # gh CLI uses it to create the PR
+        run: |
+          # Only one step at a time: never jump from dev straight to prod
+          case "$FROM->$TO" in
+            "dev->staging"|"staging->prod") ;;
+            *) echo "::error::only dev->staging or staging->prod is allowed (got $FROM->$TO)"; exit 1 ;;
+          esac
+
+          summary=""
+          for app in product cart order frontend; do      # product-v2 (canary) is NOT promoted
+            tag=$(sed -nE 's/^  tag: "([^"]*)".*/\1/p' "envs/$FROM/$app.yaml")   # read the source tag
+            [ -n "$tag" ] || { echo "::error::no image.tag in envs/$FROM/$app.yaml"; exit 1; }
+            sed -i -E "s/^(  tag: )\"[^\"]*\"/\1\"$tag\"/" "envs/$TO/$app.yaml" # write it to the target
+            summary="${summary}- ${app}: \`${tag}\`"$'\n'
+          done
+
+          if git diff --quiet; then echo "envs/$TO already matches envs/$FROM – nothing to promote"; exit 0; fi
+
+          branch="promote/${FROM}-to-${TO}-$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name  "shopmesh-ci[bot]"
+          git config user.email "shopmesh-ci@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "chore(${TO}): promote image tags from ${FROM}"
+          git push -u origin "$branch"
+
+          gh pr create --base main --head "$branch" \
+            --title "Promote ${FROM} → ${TO}" \
+            --body "Image tags copied from \`envs/${FROM}\` to \`envs/${TO}\` (build once, deploy many):
+
+          ${summary}
+          Merging this PR lets ArgoCD deploy exactly these images to \`shopmesh-${TO}\`."
