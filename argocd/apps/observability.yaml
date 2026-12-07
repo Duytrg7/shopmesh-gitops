@@ -1,0 +1,24 @@
+# Observability stack: Prometheus + Grafana from the Istio 1.32 sample addons (Day 25).
+# root (app-of-apps) reads argocd/apps/ and creates this Application; it then syncs platform/observability/.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: observability
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io # deleting the Application also deletes Prometheus/Grafana
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Duytrg7/shopmesh-gitops.git
+    targetRevision: main
+    path: platform/observability
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: istio-system # same namespace as istiod (the sample files expect it)
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true # Grafana dashboard ConfigMaps are too big for client-side apply
