@@ -1,0 +1,12 @@
+# Mesh-wide tracing (Day 26). Name "mesh-default" in the root namespace istio-system = applies to every sidecar.
+# Uses the provider "jaeger" declared in meshConfig (shopmesh-infra/cluster-bootstrap/istio.yaml).
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: mesh-default
+  namespace: istio-system
+spec:
+  tracing:
+  - providers:
+    - name: jaeger
+    randomSamplingPercentage: 100  # demo: record every request (Istio default is 1%)
