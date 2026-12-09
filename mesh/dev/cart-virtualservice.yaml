@@ -1,0 +1,19 @@
+# Day 27 fault injection drill: the CALLER's Envoy delays half of the requests to cart by 2 s.
+# No code change, nothing really broken. Remove this file to stop the drill.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: cart
+  namespace: shopmesh-dev
+spec:
+  hosts:
+  - cart                      # short name = cart.shopmesh-dev.svc.cluster.local
+  http:
+  - fault:
+      delay:
+        percentage:
+          value: 50           # half of the requests
+        fixedDelay: 2s        # wait 2 s before forwarding
+    route:
+    - destination:
+        host: cart            # then go to cart as usual
