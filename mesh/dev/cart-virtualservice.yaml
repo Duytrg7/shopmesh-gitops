@@ -8,8 +8,8 @@ spec:
   hosts: [cart]            # applies to every request SENT to host "cart"
   http:
   - fault:
-      delay:
-        percentage: {value: 50}
-        fixedDelay: 2s     # sender-side Envoy holds the request 2 s before forwarding
+      abort:
+        percentage: {value: 30}
+        httpStatus: 503    # sender-side Envoy answers 503 itself – request never reaches cart
     route:
     - destination: {host: cart}
