@@ -1,0 +1,12 @@
+# Day 28: open the mesh's front door – port 80 on the ingress gateway Envoy (istio-system)
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: shopmesh-gateway
+  namespace: shopmesh-dev
+spec:
+  selector:
+    istio: ingressgateway      # which Envoy opens this door: Pods with this label (the gateway in istio-system)
+  servers:
+  - port: {number: 80, name: http, protocol: HTTP}
+    hosts: ["*"]               # no domain name yet: accept any Host header

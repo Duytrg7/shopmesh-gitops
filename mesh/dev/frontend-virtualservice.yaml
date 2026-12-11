@@ -1,0 +1,14 @@
+# Day 28: requests that came in through the front door go to frontend
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: frontend
+  namespace: shopmesh-dev
+spec:
+  hosts: ["*"]
+  gateways: [shopmesh-gateway] # only traffic entering via this Gateway – internal mesh calls are untouched
+  http:
+  - route:
+    - destination:
+        host: frontend.shopmesh-dev.svc.cluster.local
+        port: {number: 8000}
