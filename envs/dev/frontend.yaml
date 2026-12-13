@@ -2,4 +2,4 @@
 replicaCount: 1
 
 image:
-  tag: "6d5e999"   # per-env tag: CI bumps dev automatically; staging/prod move by PR
+  tag: "6a5c831"   # per-env tag: CI bumps dev automatically; staging/prod move by PR
