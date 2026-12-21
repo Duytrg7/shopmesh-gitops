@@ -20,14 +20,14 @@ spec:
         - destination:
             host: product.shopmesh-dev.svc.cluster.local
             subset: v2
-    # 2) Everyone else: weighted split. Rolled back to 100/0 after the price-0 incident (Day 21).
+    # 2) Everyone else: weighted split. Final state: all traffic on v2 (v1 0 / v2 100).
     - name: default
       route:
         - destination:
             host: product.shopmesh-dev.svc.cluster.local
             subset: v1
-          weight: 90
+          weight: 0
         - destination:
             host: product.shopmesh-dev.svc.cluster.local
             subset: v2
-          weight: 10
+          weight: 100
